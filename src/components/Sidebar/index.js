@@ -1,0 +1,122 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './styles.css';
+
+const Sidebar = ({ collapsed, onToggle }) => {
+  const [activeItem, setActiveItem] = useState('dashboard');
+
+  const menuItems = [
+    { 
+      id: 'clients', 
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      ), 
+      text: 'Clientes' 
+    },
+    { 
+      id: 'inventoryPosition', 
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      ), 
+      text: 'Posição de Estoque' 
+    },
+    { 
+      id: 'truckLoading', 
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      ), 
+      text: 'Carregamento' 
+    }    
+  ];
+
+  const navigate = useNavigate();
+
+  const handleItemClick = (itemId) => {
+    setActiveItem(itemId);
+    if (itemId === 'inventoryPosition') {
+      navigate('/inventoryPosition');
+    } 
+    
+    if (itemId === 'clients') {
+      navigate('/customersPosition');
+    }
+
+    if (itemId === 'truckLoading') {
+      navigate('/truckLoading');
+    }    
+  };
+
+  return (
+    <div className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
+      {/* Logo Section */}
+      <div className="sidebar-header">
+        <div className="logo">
+          <div className="logo-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#6366f1"/>
+              <path d="M8 12l2 2 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+          {!collapsed && <span className="logo-text">PLUMATEX</span>}
+        </div>
+      </div>
+
+      {/* Navigation Menu */}
+      <nav className="sidebar-nav">
+        {menuItems.map((item) => (
+          <div
+            key={item.id}
+            className={`nav-item ${activeItem === item.id ? 'active' : ''}`}
+            onClick={() => handleItemClick(item.id)}
+          >
+            <div className="nav-icon">
+              {item.icon}
+            </div>
+            {!collapsed && <span className="nav-text">{item.text}</span>}
+          </div>
+        ))}
+      </nav>   
+
+      {/* Bottom Section */}
+      {!collapsed && (
+        <div className="sidebar-footer">
+          <div style={{
+            padding: '8px 16px',
+            fontSize: '11px',
+            color: '#666',
+            textAlign: 'center',
+            borderTop: '1px solid #eee'
+          }}>
+            WeDigital e WD Tecnologia
+          </div>
+        </div>
+      )}
+
+      {/* Toggle Button */}
+      <button className="toggle-btn" onClick={onToggle}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          {collapsed ? (
+            <path d="M9 18l6-6-6-6"/>
+          ) : (
+            <path d="M15 18l-6-6 6-6"/>
+          )}
+        </svg>
+      </button>
+    </div>
+  );
+};
+
+export default Sidebar;

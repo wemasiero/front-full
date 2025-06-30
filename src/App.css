@@ -36,3 +36,10 @@
     transform: rotate(360deg);
   }
 }
+
+.transition-hover {
+  transition: transform 0.2s ease;
+}
+.transition-hover:hover {
+  transform: scale(1.02);
+}
