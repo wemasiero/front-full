@@ -45,7 +45,7 @@ export const AuthProvider = ({ children }) => {
         setPassword(password);
         localStorage.setItem("ewa_codEmpresa", responseUserParams.codEmp);
         localStorage.setItem("ewa_codFilial", responseUserParams.codFil);
-        navigate("/");
+        navigate("/customersPosition");
       }
       
     } catch (error) {

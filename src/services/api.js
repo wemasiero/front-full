@@ -4,7 +4,7 @@ import { toast } from "sonner";
 let apiUrl = 0;
 
 if (process.env.NODE_ENV === "development") {
-  apiUrl = "https://localhost:44371/Api";
+  apiUrl = "http://179.190.19.6:85/Api";
 } else if (process.env.NODE_ENV === "production") {
   apiUrl = "http://179.190.19.6:85/Api";
 }

@@ -1,9 +1,8 @@
 import { useEffect, useState, useContext } from "react";
 import { getClientes } from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
-import { Container, Row, Col, Form, Button, ListGroup } from "react-bootstrap";
+import { Container, Row, Col, Form, Button, ListGroup, Modal, Card } from "react-bootstrap";
 import { toast, Toaster } from "sonner";
-import { Accordion } from "react-bootstrap";
 
 const CustomersPosition = () => {
   const { username, password } = useContext(AuthContext);
@@ -15,6 +14,8 @@ const CustomersPosition = () => {
   const [retornoCliente2, setRetornoCliente2] = useState([]);
   const [loadingApi, setLoadingApi] = useState(false);
   const [limitePagina] = useState(1);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedClient, setSelectedClient] = useState(null);
 
   useEffect(() => {
     if (localStorage.getItem("ewa_codEmpresa")) {
@@ -41,30 +42,52 @@ const CustomersPosition = () => {
         toast(retornoCliente?.erros[0]?.mensagemErro);
       }
 
-      return data
+      return data;
 
     } catch (err) {
       toast("Erro na conexão para buscar informações do cliente");
     } finally {
-      setLoadingApi(false); // começa o loading
+      setLoadingApi(false);
     }
   };
 
   const handleSepararFilial = async () => {
     const ids = codFilial.split(",").map(Number);
-    setRetornoCliente2([])
+    setRetornoCliente2([]);
+    
+    const clientesAgrupados = {};
 
     for (const id of ids) {
-      const data = await handleBuscarDadosCliente(id);  
-      setRetornoCliente2(prev => [...prev, data])
+      const data = await handleBuscarDadosCliente(id);
+      
+      if (data?.cliente?.length) {
+        const cliente = data.cliente[0];
+        const codCli = cliente.codCli;
+        
+        if (!clientesAgrupados[codCli]) {
+          clientesAgrupados[codCli] = {
+            ...cliente,
+            historicoPorFilial: []
+          };
+        }
+        
+        if (cliente.historico?.length) {
+          clientesAgrupados[codCli].historicoPorFilial.push({
+            codFil: id,
+            ...cliente.historico[0]
+          });
+        }
+      }
     }
+
+    setRetornoCliente2(Object.values(clientesAgrupados));
   };
 
   return (
-    <Container className="container-fluid">
-      <br></br>
-      <h2>PLUMATEX | CLIENTE</h2>
-      <br></br>
+    <Container className="container-fluid" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+      <br />
+      <h2 style={{ fontSize: '1.5rem', fontWeight: 600 }}>PLUMATEX | CLIENTES</h2>
+      <br />
       <Toaster />
       <Row className="g-3 align-items-end">
         <Col xs={12} sm={6} md={10}>
@@ -109,7 +132,7 @@ const CustomersPosition = () => {
         </Col>
       </Row>
 
-      <br></br>
+      <br />
 
       {loadingApi ? (
         <div className="text-center my-4">
@@ -117,125 +140,233 @@ const CustomersPosition = () => {
           <p>Carregando dados...</p>
         </div>
       ) : (
-        <div>
-          <Accordion>
-            {retornoCliente2?.length > 0 && (
-              <div>
-                {retornoCliente2.map((cli, idxCli) => (
-                  <div
-                    key={cli.cliente[idxCli].codCli}
-                    className="border rounded card shadow p-4"
-                  >
-                    <Accordion.Item
-                      eventKey={`${cli.codCli}-${"DG"}`.toString()}
-                      key={`${cli.codCli}-${"DG"}`}
-                    >
-                      <Accordion.Header>
-                        DADOS GERAIS
-                      </Accordion.Header>
-                      <Accordion.Body>
-                        <ListGroup variant="flush">
-                          <ListGroup.Item>
-                            <strong>CÓDIGO:</strong> {cli.cliente[idxCli].codCli}
-                          </ListGroup.Item>
-                          <ListGroup.Item>
-                            <strong>NOME:</strong> {cli.cliente[idxCli].nomCli}
-                          </ListGroup.Item>
-                          <ListGroup.Item>
-                            <strong>ENDEREÇO:</strong> {cli.cliente[idxCli].endCli} |{" "}
-                            {cli.cliente[idxCli].nenCli} | {cli.cliente[idxCli].cplEnd} | {cli.cliente[idxCli].baiCli} |{" "}
-                            {cli.cliente[idxCli].cepCli} | {cli.cliente[idxCli].cidCli} | {cli.cliente[idxCli].sigUfs}
-                          </ListGroup.Item>
-                          <ListGroup.Item>
-                            <strong>TELEFONE(S):</strong> {cli.cliente[idxCli].fonCli}
-                          </ListGroup.Item>
-                          <ListGroup.Item>
-                            <strong>EMAIL:</strong> {cli.cliente[idxCli].intNet}
-                          </ListGroup.Item>
-                        </ListGroup>
-                        <span className="badge bg-info me-2">VIP</span>
-                        <span className="badge bg-success me-2">Ativo</span>
-                        <span className="badge bg-warning text-dark me-2">
-                          Pendente
-                        </span>
-                        <span className="badge bg-secondary">Cliente Ouro</span>
-                      </Accordion.Body>
-                    </Accordion.Item>
-                   
-                    {cli.cliente[idxCli]?.historico && (
-                      <Accordion.Item
-                        eventKey={`${cli.codCli}-${"FIN"}`.toString()}
-                        key={`${cli.codCli}-${"FIN"}`}
-                      >
-                        <Accordion.Header>FINANCEIRO | {cli.cliente[idxCli]?.historico[idxCli]?.codFil}</Accordion.Header>
-                        <Accordion.Body>
-                          <ListGroup variant="flush">
-                            <ListGroup.Item>
-                              <strong>CRÉDITO BLOQUEADO:</strong> {cli.cliente[idxCli].bloCre}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>DATA DO LIMITE:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].datLim}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>LIMITE APROVADO:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].limApr}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>VALOR DO LIMITE:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].vlrLim}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>TOTAL EM CRÉDITOS:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].salCre}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>TOTAL EM DUPLICATAS:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].salDup}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>DATA ULT. NF:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].datUfa}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>ÚLTIMA NF:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].ultNfv}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>DATA ULT. PEDIDO:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].datUpe}
-                            </ListGroup.Item>
-                            <ListGroup.Item>
-                              <strong>VLR. ULT. PEDIDO:</strong>{" "}
-                              {cli.cliente[idxCli].historico[idxCli].vlrUpe}
-                            </ListGroup.Item>
-                          </ListGroup>
-                        </Accordion.Body>
-                      </Accordion.Item>
-                    )}
-
-                    <Accordion.Item
-                      eventKey={`${cli.codCli}-${"PED"}`.toString()}
-                      key={`${cli.codCli}-${"PED"}`}
-                    >
-                      <Accordion.Header>COMERCIAL</Accordion.Header>
-                      <Accordion.Body></Accordion.Body>
-                    </Accordion.Item>
-
-                    <Accordion.Item
-                      eventKey={`${idxCli}-${"PED"}`.toString()}
-                      key={`${idxCli}-${"PED"}`}
-                    >
-                      <Accordion.Header>PRODUÇÃO</Accordion.Header>
-                      <Accordion.Body></Accordion.Body>
-                    </Accordion.Item>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Accordion>
+        <div className="mt-3">
+          {retornoCliente2?.length > 0 && (
+            <div>
+              {retornoCliente2.map((cli) => (
+                <div key={cli.codCli}>
+                  <Card className="mb-4">
+                    <Card.Header className="bg-primary text-white">
+                      <div className="d-flex justify-content-between align-items-center">
+                        <span>{cli.nomCli}</span>
+                        <Button
+                          variant="light"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedClient(cli);
+                            setShowModal(true);
+                          }}
+                        >
+                          Mais Detalhes
+                        </Button>
+                      </div>
+                    </Card.Header>
+                    <Card.Body>
+                      {/* Status badges removed - will be implemented dynamically when API provides status data */}
+                    </Card.Body>
+                  </Card>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
+
+      <Modal show={showModal} onHide={() => setShowModal(false)} size="xl" className="modern-modal">
+        <Modal.Header closeButton className="modern-modal-header">
+          <Modal.Title className="modern-modal-title">
+            <i className="fas fa-user me-2"></i>
+            {selectedClient?.nomCli || 'Detalhes do Cliente'}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {selectedClient && (
+            <div className="container-fluid">
+              <Row>
+                <Col md={6}>
+                  <Card className="mb-3">
+                    <Card.Header className="card-header">
+                      <h5 className="card-header-title"><i className="fas fa-info-circle me-2"></i>DADOS GERAIS</h5>
+                    </Card.Header>
+                    <Card.Body className="card-body">
+                      <ListGroup variant="flush" className="list-group-flush">
+                        <ListGroup.Item className="list-group-item">
+                          <strong><i className="fas fa-hashtag me-2"></i>Código:</strong> {selectedClient.codCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item className="list-group-item">
+                          <strong><i className="fas fa-user me-2"></i>Nome:</strong> {selectedClient.nomCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item className="list-group-item">
+                          <strong><i className="fas fa-tag me-2"></i>Tipo:</strong> {selectedClient.tipCli === 'F' ? 'Pessoa Física' : 'Pessoa Jurídica'}
+                        </ListGroup.Item>
+                        <ListGroup.Item className="list-group-item">
+                          <strong><i className="fas fa-id-card me-2"></i>CPF/CNPJ:</strong> {selectedClient.numCgc}
+                        </ListGroup.Item>
+                      </ListGroup>
+                    </Card.Body>
+                  </Card>
+
+                  <Card className="mb-3 shadow-sm" style={{
+                    borderRadius: '0.5rem',
+                    border: 'none'
+                  }}>
+                    <Card.Header className="card-header">
+                      <h5 className="card-header-title"><i className="fas fa-id-card me-2 text-primary"></i>DADOS CADASTRAIS</h5>
+                    </Card.Header>
+                    <Card.Body>
+                      <ListGroup variant="flush">
+                        <ListGroup.Item>
+                          <strong><i className="fas fa-hashtag me-2"></i>Código:</strong> {selectedClient.codCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item>
+                          <strong><i className="fas fa-user me-2"></i>Nome:</strong> {selectedClient.nomCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item>
+                          <strong><i className="fas fa-map-marker-alt me-2"></i>Endereço:</strong> {selectedClient.endCli}, {selectedClient.nenCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item>
+                          <strong><i className="fas fa-map-pin me-2"></i>Bairro/CEP:</strong> {selectedClient.baiCli} - {selectedClient.cepCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item>
+                          <strong><i className="fas fa-city me-2"></i>Cidade/UF:</strong> {selectedClient.cidCli}/{selectedClient.sigUfs}
+                        </ListGroup.Item>
+                      </ListGroup>
+                    </Card.Body>
+                  </Card>
+
+                  <Card className="mb-3">
+                    <Card.Header className="card-header">
+                      <h5 className="card-header-title"><i className="fas fa-address-book me-2"></i>CONTATOS</h5>
+                    </Card.Header>
+                    <Card.Body className="card-body">
+                      <ListGroup variant="flush" className="list-group-flush">
+                        <ListGroup.Item className="list-group-item">
+                          <strong><i className="fas fa-phone me-2"></i>Telefone:</strong> {selectedClient.fonCli}
+                        </ListGroup.Item>
+                        <ListGroup.Item className="list-group-item">
+                          <strong><i className="fas fa-envelope me-2"></i>Email:</strong> {selectedClient.intNet}
+                        </ListGroup.Item>
+                      </ListGroup>
+                    </Card.Body>
+                  </Card>
+                </Col>
+
+                <Col md={6}>
+                  <Card className="mb-3">
+                    <Card.Header className="card-header">
+                      <h5 className="card-header-title"><i className="fas fa-chart-line me-2"></i>RESUMO FINANCEIRO</h5>
+                    </Card.Header>
+                    <Card.Body className="card-body">
+                      <div className="d-flex justify-content-between mb-3">
+                        <div className="text-center">
+                          <div className="fs-4 text-primary">R$ {selectedClient.historicoPorFilial?.[0]?.limApr || '0,00'}</div>
+                          <small className="text-muted">Limite Total</small>
+                        </div>
+                        <div className="text-center">
+                          <div className="fs-4 text-success">R$ {selectedClient.historicoPorFilial?.[0]?.salCre || '0,00'}</div>
+                          <small className="text-muted">Crédito Utilizado</small>
+                        </div>
+                        <div className="text-center">
+                          <div className="fs-4 text-warning">R$ {selectedClient.historicoPorFilial?.[0]?.salDup || '0,00'}</div>
+                          <small className="text-muted">Duplicatas</small>
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <span className={`badge ${selectedClient.bloCre === 'S' ? 'bg-danger' : 'bg-success'}`}>
+                          {selectedClient.bloCre === 'S' ? selectedClient.statusBloqueado || 'BLOQUEADO' : selectedClient.statusLiberado || 'LIBERADO'}
+                        </span>
+                      </div>
+                    </Card.Body>
+                  </Card>
+
+                  {selectedClient?.historicoPorFilial?.length > 0 && (
+                    <Card className="mb-3 card-no-border">
+                      <Card.Header className="bg-light">
+                        <h5><i className="fas fa-store me-2"></i>DETALHES POR FILIAL</h5>
+                      </Card.Header>
+                      <Card.Body>
+                        {selectedClient.historicoPorFilial.map((hist, index) => (
+                          <Card key={index} className="mb-3 card-no-border">
+                            <Card.Header className="bg-light">
+                              <h6 className="mb-0">
+                                <i className="fas fa-store me-2"></i>
+                                Filial {hist.codFil}
+                              </h6>
+                            </Card.Header>
+                            <Card.Body>
+                              <Row>
+                                <Col md={6}>
+                                  <h6 className="text-primary" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+                                    <i className="fas fa-lock me-2"></i>
+                                    Status Crédito
+                                  </h6>
+                                  <div className="ps-4">
+                                    <p className="mb-1">
+                                      <strong>Limite Aprovado:</strong> R$ {hist.limApr}
+                                    </p>
+                                    <p className="mb-1">
+                                      <strong>Utilizado:</strong> R$ {hist.salCre}
+                                    </p>
+                                  </div>
+                                </Col>
+                                <Col md={6}>
+                                  <h6 className="text-primary">
+                                    <i className="fas fa-chart-line me-2"></i>
+                                    Movimentação
+                                  </h6>
+                                  <div className="ps-4">
+                                    <p className="mb-1">
+                                      <strong>Créditos:</strong> R$ {hist.salCre}
+                                    </p>
+                                    <p className="mb-1">
+                                      <strong>Duplicatas:</strong> R$ {hist.salDup}
+                                    </p>
+                                  </div>
+                                </Col>
+                              </Row>
+                              <hr/>
+                              <Row>
+                                <Col md={6}>
+                                  <h6 className="text-primary">
+                                    <i className="fas fa-file-invoice me-2"></i>
+                                    Última Nota Fiscal
+                                  </h6>
+                                  <div className="ps-4">
+                                    <p className="mb-1">
+                                      <strong>Número:</strong> {hist.ultNfv}
+                                    </p>
+                                    <p className="mb-1">
+                                      <strong>Data:</strong> {hist.datUfa}
+                                    </p>
+                                  </div>
+                                </Col>
+                                <Col md={6}>
+                                  <h6 className="text-primary">
+                                    <i className="fas fa-shopping-cart me-2"></i>
+                                    Último Pedido
+                                  </h6>
+                                  <div className="ps-4">
+                                    <p className="mb-1">
+                                      <strong>Valor:</strong> R$ {hist.vlrUpe}
+                                    </p>
+                                    <p className="mb-1">
+                                      <strong>Data:</strong> {hist.datUpe}
+                                    </p>
+                                  </div>
+                                </Col>
+                              </Row>
+                            </Card.Body>
+                          </Card>
+                        ))}
+                      </Card.Body>
+                    </Card>
+                  )}
+                </Col>
+              </Row>
+            </div>
+          )}
+        </Modal.Body>
+      </Modal>
     </Container>
   );
 };

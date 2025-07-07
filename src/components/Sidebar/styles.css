@@ -193,6 +193,14 @@
 }
 
 /* Collapsed State */
+.sidebar.collapsed .logout-item {
+  justify-content: center;
+  padding: 12px;
+  margin: 8px 16px;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+}
+
 .sidebar.collapsed .nav-text,
 .sidebar.collapsed .logo-text {
   display: none;
