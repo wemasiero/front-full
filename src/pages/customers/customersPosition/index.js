@@ -1,8 +1,10 @@
 import { useEffect, useState, useContext } from "react";
+import PageTitle from "../../../components/layout/PageTitle";
 import { getClientes } from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
 import { Container, Row, Col, Form, Button, ListGroup, Modal, Card } from "react-bootstrap";
 import { toast, Toaster } from "sonner";
+import "./customersPosition.css";
 
 const CustomersPosition = () => {
   const { username, password } = useContext(AuthContext);
@@ -86,7 +88,7 @@ const CustomersPosition = () => {
   return (
     <Container className="container-fluid" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <br />
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 600 }}>PLUMATEX | CLIENTES</h2>
+      <PageTitle title="Clientes" subtitle="Posição" />
       <br />
       <Toaster />
       <Row className="g-3 align-items-end">
@@ -146,24 +148,19 @@ const CustomersPosition = () => {
               {retornoCliente2.map((cli) => (
                 <div key={cli.codCli}>
                   <Card className="mb-4">
-                    <Card.Header className="bg-primary text-white">
-                      <div className="d-flex justify-content-between align-items-center">
-                        <span>{cli.nomCli}</span>
-                        <Button
-                          variant="light"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedClient(cli);
-                            setShowModal(true);
-                          }}
-                        >
-                          Mais Detalhes
-                        </Button>
-                      </div>
+                    <Card.Header className="d-flex justify-content-between align-items-center">
+                      <span>{cli.nomCli}</span>
+                      <Button
+                        variant="light"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedClient(cli);
+                          setShowModal(true);
+                        }}
+                      >
+                        Mais Detalhes
+                      </Button>
                     </Card.Header>
-                    <Card.Body>
-                      {/* Status badges removed - will be implemented dynamically when API provides status data */}
-                    </Card.Body>
                   </Card>
                 </div>
               ))}

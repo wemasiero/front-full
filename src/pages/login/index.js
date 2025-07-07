@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from "react";
+import PageTitle from "../../components/layout/PageTitle";
 import { AuthContext } from "../../AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Form, Button, Container } from "react-bootstrap";
@@ -42,7 +43,7 @@ const Login = () => {
           onSubmit={handleLogin}
           className="w-50 p-4 border rounded card shadow p-4"
         >
-          <h2 className="text-center">PLUMATEX</h2>
+          <PageTitle title="Login" className="text-center" />
           <Toaster />
           <Form.Group controlId="formBasicEmail">
             <Form.Label></Form.Label>

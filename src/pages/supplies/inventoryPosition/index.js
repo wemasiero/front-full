@@ -1,4 +1,5 @@
 import { useContext, useState, useEffect } from "react";
+import PageTitle from "../../../components/layout/PageTitle";
 import { getEstoques } from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
 import { Container, Form, Col, Row, Button } from "react-bootstrap";
@@ -14,12 +15,7 @@ const PosicaoEstoque = () => {
   const [codDerivacao, setCodDerivacao] = useState("");
   const [codDeposito, setCodDeposito] = useState("");
   const [saldoEstoquePrd, setSaldoEstoquePrd] = useState([]);
-  const [checked, setChecked] = useState(false);
   const [loadingApi, setLoadingApi] = useState(false);
-
-  const handleCheckboxChange = (event) => {
-    setChecked(event.target.checked);
-  };
 
   useEffect(() => {
     if (localStorage.getItem("ewa_codEmpresa")) {
@@ -28,7 +24,7 @@ const PosicaoEstoque = () => {
   }, []);
 
   const handleBuscarSaldoEstoque = async (e) => {
-    const ignLote = checked ? "N" : "S";
+    const ignLote = "S"; // Always ignore lots
 
     if (!codProduto) {
       toast("INFORME O CÓDIGO DO PRODUTO!");
@@ -65,7 +61,7 @@ const PosicaoEstoque = () => {
   return (
     <Container className="container-fluid">
       <br></br>
-      <h2>PLUMATEX | ESTOQUE</h2>
+      <PageTitle title="Suprimentos" subtitle="Posição de Estoque" />
       <br></br>
       <Toaster />
       <Row className="g-3 align-items-end">
@@ -80,7 +76,7 @@ const PosicaoEstoque = () => {
           </Form.Group>
         </Col>
 
-        <Col xs={12} sm={6} md={2}>
+        <Col xs={12} sm={6} md={4}>
           <Form.Group controlId="codDerivacao">
             <Form.Label className="text-start w-100">DERIVAÇÃO</Form.Label>
             <Form.Control
@@ -91,7 +87,7 @@ const PosicaoEstoque = () => {
           </Form.Group>
         </Col>
 
-        <Col xs={12} sm={6} md={3}>
+        <Col xs={12} sm={6} md={4}>
           <Form.Group controlId="codDeposito">
             <Form.Label className="text-start w-100">DEPÓSITO</Form.Label>
             <Form.Control
@@ -102,16 +98,6 @@ const PosicaoEstoque = () => {
           </Form.Group>
         </Col>
 
-        <Col xs={12} sm={6} md={3}>
-          <Form.Group controlId="ignLote">
-            <Form.Check
-              type="checkbox"
-              label="MOSTRAR LOTES?"
-              className="mt-4"
-              onChange={handleCheckboxChange}
-            />
-          </Form.Group>
-        </Col>
       </Row>
 
       <Row className="mt-3">

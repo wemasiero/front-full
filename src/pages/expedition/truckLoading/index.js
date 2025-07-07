@@ -1,4 +1,5 @@
 import { useState, useContext, useRef, useEffect } from "react";
+import PageTitle from "../../../components/layout/PageTitle";
 import { Container, Form, Button, Table } from "react-bootstrap";
 import { getViewExpedicao, postLeituraExpedicao } from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
@@ -29,11 +30,13 @@ const TruckLoading = () => {
 
   const handleBuscarPedidos = async (e) => {
     if(!codFilial){
-      setRetorno('INFORME O CÓDIGO DA FILIAL!');      
+      setRetorno('ERRO: Informe o código da filial');
+      return;
     }
 
     if (!numeroPedido) {
-      setRetorno('INFORME O NÚMERO DO PEDIDO!');
+      setRetorno('ERRO: Informe o número do pedido');
+      return;
     } else {
       try {
         const data = await getViewExpedicao(
@@ -57,7 +60,8 @@ const TruckLoading = () => {
 
   const handlePostLeituraExpedicao = async (e) => {
     if (!codBarras) {
-        setRetorno('INFORME O CÓDIGO DE BARRAS!');
+        setRetorno('ERRO: Informe o código de barras');
+        return;
     } else {
       try {
         const retornoLeitura = await postLeituraExpedicao(
@@ -72,8 +76,10 @@ const TruckLoading = () => {
         if (retornoLeitura.erroExecucao) {
           toast(retornoLeitura.erroExecucao);
         } else {
-          setRetorno(retornoLeitura.result.retorno);
+          setRetorno('SUCESSO: ' + retornoLeitura.result.retorno);
           handleBuscarPedidos();
+          setCodBarras('');
+          fieldCodBarras.current.focus();
         }
       } catch (err) {
         toast("Erro na conexão para buscar informações do código de barras");
@@ -92,13 +98,15 @@ const TruckLoading = () => {
   return (
     <Container className="container-fluid">
       <br></br>
-      <h2>PLUMATEX | EXPEDIÇÃO</h2>
+      <PageTitle title="Expedição" subtitle="Carregamento" />
       <br></br>
       <div className="row">
         <div className="col-xs-6 col-md-6">
           <div className="d-flex gap-3">
             <Form.Group controlId="codFilial" className="col-md-2">
-              <Form.Label className="text-start d-block">FILIAL</Form.Label>
+              <Form.Label className="text-start d-block">
+                <i className="bi bi-building me-2"></i>FILIAL
+              </Form.Label>
               <Form.Control
                 type="text"
                 placeholder="FILIAL"
@@ -106,17 +114,24 @@ const TruckLoading = () => {
                 onChange={(e) => setCodFilial(e.target.value)}
                 required
                 autoComplete="off"
+                className={!codFilial && retorno.includes('FILIAL') ? 'is-invalid' : ''}
               />
             </Form.Group>
             <Form.Group controlId="numeroPedido" className="col-md-5">
-              <Form.Label className="text-start d-block">PEDIDO</Form.Label>
+              <Form.Label className="text-start d-block">
+                <i className="bi bi-file-earmark-text me-2"></i>PEDIDO
+              </Form.Label>
               <Form.Control
                 type="text"
-                placeholder="PEDIDO"
+                placeholder="00000000"
                 value={numeroPedido}
-                onChange={(e) => setNumeroPedido(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  setNumeroPedido(value);
+                }}
                 required
                 autoComplete="off"
+                className={!numeroPedido && retorno.includes('PEDIDO') ? 'is-invalid' : ''}
               />
             </Form.Group>
             <Button
@@ -134,30 +149,39 @@ const TruckLoading = () => {
           <br></br>
         </div>
 
-        <div className="row">
+        <div className="row mt-3">
           <div className="col-md-4">
             <Form.Group controlId="codBarras">
+              <Form.Label className="text-start d-block">
+                <i className="bi bi-upc-scan me-2"></i>CÓDIGO DE BARRAS
+              </Form.Label>
               <Form.Control
                 name="codBarras"
-                placeholder="CÓDIGO DE BARRAS"
+                placeholder="Digite ou escaneie o código"
                 ref={fieldCodBarras}
-                type="number"
+                type="text"
                 value={codBarras}
                 onBlur={handleKeyDown}
                 onKeyDown={handleKeyDown}
                 onChange={(e) => setCodBarras(e.target.value)}
                 autoComplete="off"
+                className={!codBarras && retorno.includes('BARRAS') ? 'is-invalid' : ''}
+                autoFocus
               />
             </Form.Group>
           </div>
           <div className="col-md-8">
             <Form.Group controlId="retorno">
+              <Form.Label className="text-start d-block">STATUS</Form.Label>
               <Form.Control
                 type="text"
-                placeholder="RETORNO"
+                placeholder=""
                 value={retorno}
                 onFocus={handleVoltar}
                 onChange={(e) => setRetorno(e.target.value)}
+                readOnly
+                className={retorno.includes('ERRO') ? 'text-danger' :
+                          retorno.includes('SUCESSO') ? 'text-success' : ''}
               />
             </Form.Group>
           </div>

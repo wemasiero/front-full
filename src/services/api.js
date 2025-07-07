@@ -11,6 +11,12 @@ if (process.env.NODE_ENV === "development") {
 
 const api = axios.create({
   baseURL: apiUrl,
+  withCredentials: false,
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Access-Control-Allow-Origin': '*'
+  }
 });
 
 export const userLoginParams = async (username, password) => {
@@ -65,7 +71,16 @@ export const getEstoques = async (
   codDerivacao,
   codDeposito,
   ignLote
-) => {              
+) => {
+  console.log('Initiating getEstoques API call with params:', {
+    username,
+    codEmpresa,
+    codProduto,
+    codDerivacao,
+    codDeposito,
+    ignLote
+  });
+
   try {
     const response = await api.post(
       `/GetEstoques`,
@@ -83,9 +98,19 @@ export const getEstoques = async (
       }
     );
 
+    console.log('API Response:', response);
+    if (!response.data) {
+      console.error('Empty response data from API');
+    }
     return response.data;
   } catch (error) {
+    console.error('API Call Failed:', {
+      error: error.message,
+      config: error.config,
+      response: error.response
+    });
     toast("Erro ao conectar à API");
+    throw error;
   }
 };
 
