@@ -251,23 +251,33 @@ const CustomersPosition = () => {
                 <Col md={6}>
                   <Card className="mb-3">
                     <Card.Header className="card-header">
-                      <h5 className="card-header-title"><i className="fas fa-chart-line me-2"></i>RESUMO FINANCEIRO</h5>
+                      <h5 className="card-header-title"><i className="fas fa-chart-line me-2"></i>RESUMO FINANCEIRO (TOTAL FILIAIS)</h5>
                     </Card.Header>
                     <Card.Body className="card-body">
-                      <div className="d-flex justify-content-between mb-3">
-                        <div className="text-center">
-                          <div className="fs-4 text-primary">R$ {selectedClient.historicoPorFilial?.[0]?.limApr || '0,00'}</div>
-                          <small className="text-muted">Limite Total</small>
-                        </div>
-                        <div className="text-center">
-                          <div className="fs-4 text-success">R$ {selectedClient.historicoPorFilial?.[0]?.salCre || '0,00'}</div>
-                          <small className="text-muted">Crédito Utilizado</small>
-                        </div>
-                        <div className="text-center">
-                          <div className="fs-4 text-warning">R$ {selectedClient.historicoPorFilial?.[0]?.salDup || '0,00'}</div>
-                          <small className="text-muted">Duplicatas</small>
-                        </div>
-                      </div>
+                      {(() => {
+                        const totais = selectedClient.historicoPorFilial?.reduce((acc, filial) => ({
+                          vlrLim: (acc.vlrLim || 0) + (Number(filial.vlrLim) || 0),
+                          salCre: (acc.salCre || 0) + (Number(filial.salCre) || 0),
+                          salDup: (acc.salDup || 0) + (Number(filial.salDup) || 0)
+                        }), { vlrLim: 0, salCre: 0, salDup: 0 });
+
+                        return (
+                          <div className="d-flex justify-content-between mb-3">
+                            <div className="text-center">
+                              <div className="fs-4 text-primary">R$ {Number(totais?.vlrLim || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                              <small className="text-muted">Limite Total</small>
+                            </div>
+                            <div className="text-center">
+                              <div className="fs-4 text-success">R$ {Number(totais?.salCre || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                              <small className="text-muted">Saldo Crédito</small>
+                            </div>
+                            <div className="text-center">
+                              <div className="fs-4 text-warning">R$ {Number(totais?.salDup || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                              <small className="text-muted">Duplicatas</small>
+                            </div>
+                          </div>
+                        );
+                      })()}
                       <div className="text-center">
                         <span className={`badge ${selectedClient.bloCre === 'S' ? 'bg-danger' : 'bg-success'}`}>
                           {selectedClient.bloCre === 'S' ? selectedClient.statusBloqueado || 'BLOQUEADO' : selectedClient.statusLiberado || 'LIBERADO'}
@@ -277,79 +287,62 @@ const CustomersPosition = () => {
                   </Card>
 
                   {selectedClient?.historicoPorFilial?.length > 0 && (
-                    <Card className="mb-3 card-no-border">
-                      <Card.Header className="bg-light">
-                        <h5><i className="fas fa-store me-2"></i>DETALHES POR FILIAL</h5>
+                    <Card className="mb-3">
+                      <Card.Header className="card-header">
+                        <h5 className="card-header-title"><i className="fas fa-store me-2"></i>DETALHES POR FILIAL</h5>
                       </Card.Header>
-                      <Card.Body>
+                      <Card.Body className="card-body">
                         {selectedClient.historicoPorFilial.map((hist, index) => (
-                          <Card key={index} className="mb-3 card-no-border">
-                            <Card.Header className="bg-light">
-                              <h6 className="mb-0">
-                                <i className="fas fa-store me-2"></i>
-                                Filial {hist.codFil}
-                              </h6>
+                          <Card key={index} className="mb-4">
+                            <Card.Header className="card-header">
+                              <h6><i className="fas fa-store me-2"></i>Filial {hist.codFil}</h6>
                             </Card.Header>
-                            <Card.Body>
-                              <Row>
+                            <Card.Body className="card-body">
+                              <div className="d-flex justify-content-between mb-4">
+                                <div className="text-center">
+                                  <div className="fs-4 text-primary">R$ {Number(hist.vlrLim || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                  <small className="text-muted">Limite Aprovado</small>
+                                </div>
+                                <div className="text-center">
+                                  <div className="fs-4 text-success">R$ {Number(hist.salCre || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                  <small className="text-muted">Saldo Crédito</small>
+                                </div>
+                                <div className="text-center">
+                                  <div className="fs-4 text-warning">R$ {Number(hist.salDup || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                  <small className="text-muted">Duplicatas</small>
+                                </div>
+                              </div>
+
+                              <Row className="mt-3">
                                 <Col md={6}>
-                                  <h6 className="text-primary" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
-                                    <i className="fas fa-lock me-2"></i>
-                                    Status Crédito
-                                  </h6>
-                                  <div className="ps-4">
-                                    <p className="mb-1">
-                                      <strong>Limite Aprovado:</strong> R$ {hist.limApr}
-                                    </p>
-                                    <p className="mb-1">
-                                      <strong>Utilizado:</strong> R$ {hist.salCre}
-                                    </p>
-                                  </div>
+                                  <Card className="mb-3">
+                                    <Card.Header className="card-header-sm">
+                                      <h6><i className="fas fa-file-invoice me-2"></i>Última Nota Fiscal</h6>
+                                    </Card.Header>
+                                    <Card.Body>
+                                      <p className="mb-1">
+                                        <strong>Número:</strong> {hist.ultNfv}
+                                      </p>
+                                      <p className="mb-1">
+                                        <strong>Data:</strong> {hist.datUfa}
+                                      </p>
+                                    </Card.Body>
+                                  </Card>
                                 </Col>
                                 <Col md={6}>
-                                  <h6 className="text-primary">
-                                    <i className="fas fa-chart-line me-2"></i>
-                                    Movimentação
-                                  </h6>
-                                  <div className="ps-4">
-                                    <p className="mb-1">
-                                      <strong>Créditos:</strong> R$ {hist.salCre}
-                                    </p>
-                                    <p className="mb-1">
-                                      <strong>Duplicatas:</strong> R$ {hist.salDup}
-                                    </p>
-                                  </div>
-                                </Col>
-                              </Row>
-                              <hr/>
-                              <Row>
-                                <Col md={6}>
-                                  <h6 className="text-primary">
-                                    <i className="fas fa-file-invoice me-2"></i>
-                                    Última Nota Fiscal
-                                  </h6>
-                                  <div className="ps-4">
-                                    <p className="mb-1">
-                                      <strong>Número:</strong> {hist.ultNfv}
-                                    </p>
-                                    <p className="mb-1">
-                                      <strong>Data:</strong> {hist.datUfa}
-                                    </p>
-                                  </div>
-                                </Col>
-                                <Col md={6}>
-                                  <h6 className="text-primary">
-                                    <i className="fas fa-shopping-cart me-2"></i>
-                                    Último Pedido
-                                  </h6>
-                                  <div className="ps-4">
-                                    <p className="mb-1">
-                                      <strong>Valor:</strong> R$ {hist.vlrUpe}
-                                    </p>
-                                    <p className="mb-1">
-                                      <strong>Data:</strong> {hist.datUpe}
-                                    </p>
-                                  </div>
+                                  <Card className="mb-3">
+                                    <Card.Header className="card-header-sm">
+                                      <h6><i className="fas fa-shopping-cart me-2"></i>Último Pedido</h6>
+                                    </Card.Header>
+                                    <Card.Body>
+                                      <p className="mb-1">
+                                        <strong>Valor:</strong> R$ {Number(hist.vlrUpe || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                                      </p>
+                                      <p className="mb-1">
+                                        <strong>Data:</strong> {hist.datUpe}
+                                      </p>
+                                    </Card.Body>
+                                  </Card>
                                 </Col>
                               </Row>
                             </Card.Body>
