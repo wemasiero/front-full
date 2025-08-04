@@ -2,7 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import PageTitle from "../../../components/layout/PageTitle";
 import { getClientes } from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
-import { Container, Row, Col, Form, Button, ListGroup, Modal, Card } from "react-bootstrap";
+import { Container, Row, Col, Form, Button, ListGroup, Modal, Card, Collapse, Table } from "react-bootstrap";
 import { toast, Toaster } from "sonner";
 import "./customersPosition.css";
 
@@ -18,6 +18,9 @@ const CustomersPosition = () => {
   const [limitePagina] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
+  const [titulosVencidos, setTitulosVencidos] = useState([]);
+  const [loadingTitulos, setLoadingTitulos] = useState(false);
+  const [showTitulos, setShowTitulos] = useState(false);
 
   useEffect(() => {
     if (localStorage.getItem("ewa_codEmpresa")) {
@@ -53,9 +56,36 @@ const CustomersPosition = () => {
     }
   };
 
+  const fetchTitulosVencidos = async (cnpj) => {
+    setLoadingTitulos(true);
+    try {
+      const response = await fetch(`http://179.190.19.6:85/Api/GetTitulosVencidosDB?numCNPJ=${cnpj}`);
+      const data = await response.json();
+      
+      // Agrupar títulos por CODFIL
+      const titulosAgrupados = data.reduce((acc, titulo) => {
+        const codFil = titulo.CODFIL;
+        if (!acc[codFil]) {
+          acc[codFil] = [];
+        }
+        acc[codFil].push(titulo);
+        return acc;
+      }, {});
+
+      setTitulosVencidos(titulosAgrupados);
+    } catch (error) {
+      toast.error('Erro ao consultar títulos vencidos');
+    } finally {
+      setLoadingTitulos(false);
+    }
+  };
+
   const handleSepararFilial = async () => {
     const ids = codFilial.split(",").map(Number);
     setRetornoCliente2([]);
+    if (numCgcCpf) {
+      fetchTitulosVencidos(numCgcCpf);
+    }
     
     const clientesAgrupados = {};
 
@@ -250,38 +280,108 @@ const CustomersPosition = () => {
 
                 <Col md={6}>
                   <Card className="mb-3">
-                    <Card.Header className="card-header">
-                      <h5 className="card-header-title"><i className="fas fa-chart-line me-2"></i>RESUMO FINANCEIRO (TOTAL FILIAIS)</h5>
-                    </Card.Header>
-                    <Card.Body className="card-body">
-                      {(() => {
-                        const totais = selectedClient.historicoPorFilial?.reduce((acc, filial) => ({
-                          vlrLim: (acc.vlrLim || 0) + (Number(filial.vlrLim) || 0),
-                          salCre: (acc.salCre || 0) + (Number(filial.salCre) || 0),
-                          salDup: (acc.salDup || 0) + (Number(filial.salDup) || 0)
-                        }), { vlrLim: 0, salCre: 0, salDup: 0 });
+                      <Card.Header className="card-header">
+                        <h5 className="card-header-title"><i className="fas fa-chart-line me-2"></i>RESUMO FINANCEIRO (TOTAL FILIAIS)</h5>
+                      </Card.Header>
+                      <Card.Body className="card-body">
+                        {(() => {
+                          const totais = selectedClient.historicoPorFilial?.reduce((acc, filial) => ({
+                            vlrLim: (acc.vlrLim || 0) + (Number(filial.vlrLim) || 0),
+                            salCre: (acc.salCre || 0) + (Number(filial.salCre) || 0),
+                            salDup: (acc.salDup || 0) + (Number(filial.salDup) || 0)
+                          }), { vlrLim: 0, salCre: 0, salDup: 0 });
 
-                        return (
-                          <div className="d-flex justify-content-between mb-3">
-                            <div className="text-center">
-                              <div className="fs-4 text-primary">R$ {Number(totais?.vlrLim || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                              <small className="text-muted">Limite Total</small>
-                            </div>
-                            <div className="text-center">
-                              <div className="fs-4 text-success">R$ {Number(totais?.salCre || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                              <small className="text-muted">Saldo Crédito</small>
-                            </div>
-                            <div className="text-center">
-                              <div className="fs-4 text-warning">R$ {Number(totais?.salDup || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                              <small className="text-muted">Duplicatas</small>
-                            </div>
-                          </div>
-                        );
+                          const disponivelPedidos = (totais.vlrLim || 0) + (totais.salCre || 0) - (totais.salDup || 0);
+
+                          return (
+                            <>
+                              <Card className="mb-4 bg-primary-light bg-opacity-10 border-primary border-opacity-25 rounded-3">
+                                <Card.Body className="p-3">
+                                  <h6 className="text-center mb-3"><i className="fas fa-shopping-cart me-2"></i>DISPONÍVEL PARA PEDIDOS</h6>
+                                  {!loadingTitulos && Object.values(titulosVencidos).flat().some(t => t.SALDEV > 0) ? (
+                                    <div className="fs-3 text-center text-danger fw-bold">
+                                      R$ 0,00
+                                    </div>
+                                  ) : (
+                                    <div className="fs-3 text-center text-success fw-bold">
+                                      R$ {Number(disponivelPedidos).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                                    </div>
+                                  )}
+                                </Card.Body>
+                              </Card>
+                              <div className="d-flex justify-content-between mb-3">
+                                <div className="text-center">
+                                  <div className="fs-4 text-primary">R$ {Number(totais?.vlrLim || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                  <small className="text-muted">Limite Total</small>
+                                </div>
+                                <div className="text-center">
+                                  <div className="fs-4 text-success">R$ {Number(totais?.salCre || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                  <small className="text-muted">Saldo Crédito</small>
+                                </div>
+                                <div className="text-center">
+                                  <div className="fs-4 text-warning">R$ {Number(totais?.salDup || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                                  <small className="text-muted">Duplicatas</small>
+                                </div>
+                              </div>
+                            </>
+                          );
                       })()}
-                      <div className="text-center">
-                        <span className={`badge ${selectedClient.bloCre === 'S' ? 'bg-danger' : 'bg-success'}`}>
-                          {selectedClient.bloCre === 'S' ? selectedClient.statusBloqueado || 'BLOQUEADO' : selectedClient.statusLiberado || 'LIBERADO'}
-                        </span>
+                      <div className="mt-4">
+                        {!loadingTitulos && Object.values(titulosVencidos).flat().some(t => t.SALDEV > 0) ? (
+                          <>
+                            <Button 
+                              variant="danger" 
+                              size="lg"
+                              className="shadow-lg w-100 text-start"
+                              onClick={() => setShowTitulos(!showTitulos)}
+                            >
+                              <i className="fas fa-lock me-2"></i>
+                              BLOQUEADO - TÍTULOS VENCIDOS
+                              <i className={`fas fa-chevron-${showTitulos ? 'up' : 'down'} float-end mt-1`}></i>
+                            </Button>
+
+                            <Collapse in={showTitulos}>
+                              <Card className="border-top-0 rounded-top-0">
+                                <Card.Body className="p-0">
+                                  {Object.entries(titulosVencidos).map(([codFil, titulos]) => (
+                                    <div key={codFil} className="mb-4">
+                                      <Card className="mb-2 border-0">
+                                        <Card.Header className="bg-info bg-opacity-10 text-dark">
+                                          <span className="fw-bold">FILIAL {codFil}</span>
+                                        </Card.Header>
+                                      </Card>
+                                      <Table striped className="mb-0">
+                                        <thead className="bg-light">
+                                          <tr>
+                                            <th>Nº Título</th>
+                                            <th>Valor (R$)</th>
+                                            <th>Vencimento</th>
+                                            <th>Cód. Barras</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {titulos.map((titulo, i) => (
+                                            <tr key={i}>
+                                              <td>{titulo.NUMTIT}</td>
+                                              <td>{Number(titulo.VLRABE).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                                              <td>{new Date(titulo.DATPPT).toLocaleDateString('pt-BR')}</td>
+                                              <td>{titulo.CODBAR || '-'}</td>
+                                            </tr>
+                                          ))}
+                                        </tbody>
+                                      </Table>
+                                    </div>
+                                  ))}
+                                </Card.Body>
+                              </Card>
+                            </Collapse>
+                          </>
+                        ) : (
+                          <div className="w-100 p-3 bg-success text-white rounded text-center status-liberado">
+                            <i className="fas fa-check-circle me-2"></i>
+                            LIBERADO
+                          </div>
+                        )}
                       </div>
                     </Card.Body>
                   </Card>

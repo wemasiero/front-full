@@ -237,3 +237,96 @@ h2::after {
   background-color: #f0f2f5;
   padding: 1.5rem;
 }
+
+/* Botão de cliente bloqueado */
+.btn-danger {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  border: none;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  font-size: 1.1rem;
+}
+
+.btn-danger:hover {
+  background: linear-gradient(135deg, #b91c1c, #991b1b);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+}
+
+.btn-danger i {
+  font-size: 1.2rem;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border: none;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  font-size: 1.1rem;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #15803d, #166534);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+}
+
+.btn-success i {
+  font-size: 1.2rem;
+}
+
+.status-liberado {
+  font-size: 1.25rem;
+  font-weight: 600;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
+  cursor: default;
+}
+
+.status-liberado i {
+  font-size: 1.2rem;
+}
+
+/* Status badge styles */
+.status-container {
+  padding: 1rem;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.status-released {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.status-blocked {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-text {
+  margin-left: 0.5rem;
+}
+
+.status-description {
+  font-size: 0.85rem;
+}
