@@ -2,15 +2,19 @@ import { useState, useEffect, useContext } from "react";
 import PageTitle from "../../components/layout/PageTitle";
 import { AuthContext } from "../../AuthContext";
 import { useNavigate } from "react-router-dom";
-import { Form, Button, Container } from "react-bootstrap";
+import { Form, Button, Container, InputGroup, FormControl } from "react-bootstrap";
 import { toast, Toaster } from "sonner";
+import { EyeFill, EyeSlashFill } from "react-bootstrap-icons";
 
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { login } = useContext(AuthContext);
   const [loadingApi, setLoadingApi] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+
+  const toggleShowPassword = () => setShowPassword(!showPassword);
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -58,13 +62,22 @@ const Login = () => {
 
           <Form.Group controlId="formBasicPassword">
             <Form.Label></Form.Label>
-            <Form.Control
-              type="password"
-              placeholder="senha"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <InputGroup>
+              <FormControl
+                type={showPassword ? "text" : "password"}
+                placeholder="senha"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <Button 
+                variant="outline-secondary" 
+                onClick={toggleShowPassword}
+                aria-label={showPassword ? "Esconder senha" : "Mostrar senha"}
+              >
+                {showPassword ? <EyeSlashFill /> : <EyeFill />}
+              </Button>
+            </InputGroup>
           </Form.Group>
 
           <Button variant="primary" type="submit" className="w-100 mt-3">
