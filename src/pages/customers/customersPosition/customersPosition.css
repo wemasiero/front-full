@@ -330,3 +330,244 @@ h2::after {
 .status-description {
   font-size: 0.85rem;
 }
+
+/* Modern Modal Body */
+.modern-modal-body {
+  background-color: #f8fafc;
+  padding: 2rem;
+}
+
+/* Client Header */
+.client-header h4 {
+  color: #1e293b;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.client-header .text-muted {
+  font-size: 0.9rem;
+}
+
+/* Section Headers */
+.section-header {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  border: none;
+  padding: 1rem 1.5rem;
+}
+
+.section-header h5 {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Financial Summary */
+.financial-summary-card {
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.financial-header {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  border: none;
+  border-radius: 1rem 1rem 0 0 !important;
+  padding: 1rem 1.5rem;
+}
+
+.financial-metric {
+  padding: 1rem;
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Availability Card */
+.availability-card {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  border: 2px solid #bae6fd;
+  border-radius: 1rem;
+}
+
+/* Info Grid Layout */
+.info-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  justify-content: between;
+  align-items: center;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+  border-radius: 0.5rem;
+  border-left: 4px solid #3b82f6;
+}
+
+.info-label {
+  flex: 1;
+  font-weight: 600;
+  color: #374151;
+}
+
+.info-value {
+  flex: 1;
+  text-align: right;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Branch Cards */
+.branch-card {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.branch-header {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  color: #374151;
+  border: none;
+  border-radius: 0.75rem 0.75rem 0 0 !important;
+  padding: 0.75rem 1.25rem;
+}
+
+.branch-subheader {
+  background-color: #f8fafc;
+  color: #475569;
+  border: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+.branch-metric {
+  padding: 0.5rem;
+}
+
+.branch-info {
+  font-size: 0.9rem;
+}
+
+.branch-info div {
+  margin-bottom: 0.25rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .modern-modal-body {
+    padding: 1rem;
+  }
+  
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .info-value {
+    text-align: left;
+  }
+  
+  .financial-metric {
+    margin-bottom: 1rem;
+  }
+  
+  .metric-value {
+    font-size: 1.25rem;
+  }
+}
+
+/* Hover effects */
+.info-item:hover {
+  background-color: #f1f5f9;
+  transform: translateX(4px);
+  transition: all 0.2s ease;
+}
+
+.branch-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
+}
+
+/* Table improvements */
+.table-light th {
+  background-color: #f8fafc;
+  color: #374151;
+  font-weight: 600;
+  border-color: #e2e8f0;
+}
+
+/* Button improvements */
+.btn-outline-danger {
+  border-width: 2px;
+  font-weight: 600;
+}
+
+.btn-outline-danger:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+/* Modern Loading Animation */
+.loading-spinner-modern {
+  display: inline-block;
+  width: 50px;
+  height: 50px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.loading-text {
+  margin-top: 1rem;
+  color: #64748b;
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+/* Pulse animation for smoother loading */
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.pulse-loading {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Modern gradient spinner */
+.gradient-spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: conic-gradient(transparent, #3b82f6, #8b5cf6, #3b82f6);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  animation: spin 1s linear infinite;
+}

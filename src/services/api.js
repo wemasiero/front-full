@@ -172,4 +172,16 @@ export const postLeituraExpedicao = async (
   }
 };
 
+export const getTitulosDB = async (codEmpresa, codFilial, numCNPJ, codGrupo) => {
+  try {
+    const response = await api.get(`/GetTitulosDB`, {
+      params: { codEmpresa, codFilial, numCNPJ, codGrupo }
+    });
+    return response.data;
+  } catch (error) {
+    toast.error('Erro ao consultar títulos do grupo');
+    throw error;
+  }
+};
+
 export default api;
