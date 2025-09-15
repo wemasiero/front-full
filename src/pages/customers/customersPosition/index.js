@@ -1,6 +1,6 @@
 import { useEffect, useState, useContext } from "react";
 import PageTitle from "../../../components/layout/PageTitle";
-import { getClientes, getTitulosDB } from "../../../services/api";
+import { getClientes, getTitulosDB, getPedidosDB } from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
 import { Container, Row, Col, Form, Button, ListGroup, Modal, Card, Collapse, Table } from "react-bootstrap";
 import { toast, Toaster } from "sonner";
@@ -26,6 +26,9 @@ const CustomersPosition = () => {
   const [filiaisExpandidas, setFiliaisExpandidas] = useState({});
   const [loadingTitulosGrupo, setLoadingTitulosGrupo] = useState(false);
   const [showTitulosGrupo, setShowTitulosGrupo] = useState(false);
+  const [pedidos, setPedidos] = useState([]);
+  const [loadingPedidos, setLoadingPedidos] = useState(false);
+  const [showPedidos, setShowPedidos] = useState(false);
 
   useEffect(() => {
     if (localStorage.getItem("ewa_codEmpresa")) {
@@ -173,6 +176,32 @@ const CustomersPosition = () => {
       [codFil]: !prev[codFil]
     }));
   };
+
+  const fetchPedidos = async () => {
+    if (!numCgcCpf) {
+      console.log('CNPJ não disponível para buscar pedidos');
+      return;
+    }
+    
+    setLoadingPedidos(true);
+    try {
+      console.log('Buscando pedidos para CNPJ:', numCgcCpf);
+      const data = await getPedidosDB("1", numCgcCpf);
+      console.log('Dados retornados da API de pedidos:', data);
+      setPedidos(data);
+    } catch (error) {
+      console.error('Erro ao buscar pedidos:', error);
+      toast.error('Erro ao consultar pedidos');
+    } finally {
+      setLoadingPedidos(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showModal && numCgcCpf) {
+      fetchPedidos();
+    }
+  }, [showModal, numCgcCpf]);
 
   return (
     <Container className="container-fluid" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
@@ -811,6 +840,101 @@ const CustomersPosition = () => {
                   </Col>
                 </Row>
               )}
+
+              {/* Pedidos Section - Nova seção */}
+              <Row className="mt-4">
+                <Col>
+                  <Card>
+                    <Card.Header className="section-header">
+                      <h5 className="mb-0"><i className="fas fa-shopping-cart me-2"></i>PEDIDOS</h5>
+                    </Card.Header>
+                    <Card.Body>
+                      <Button 
+                        variant="outline-primary" 
+                        className="w-100 text-start mb-3"
+                        onClick={() => setShowPedidos(!showPedidos)}
+                      >
+                        <i className="fas fa-list me-2"></i>
+                        {loadingPedidos ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" role="status" />
+                            CARREGANDO PEDIDOS...
+                          </>
+                        ) : (
+                          <>
+                            VER PEDIDOS ({pedidos?.length || 0})
+                            <i className={`fas fa-chevron-${showPedidos ? 'up' : 'down'} float-end mt-1`}></i>
+                          </>
+                        )}
+                      </Button>
+
+                      <Collapse in={showPedidos}>
+                        <Card className="border-0">
+                          <Card.Body className="p-0">
+                            {pedidos?.length > 0 ? (
+                              <Table striped bordered hover responsive size="sm">
+                                <thead className="table-primary">
+                                  <tr>
+                                    <th>CODEMP</th>
+                                    <th>CODFIL</th>
+                                    <th>NUMPED</th>
+                                    <th>SEQIPD</th>
+                                    <th>CODCLI</th>
+                                    <th>NOMCLI</th>
+                                    <th>CODGRE</th>
+                                    <th>NOMGRE</th>
+                                    <th>DATEMI</th>
+                                    <th>CODPRO</th>
+                                    <th>CODDER</th>
+                                    <th>CPLIPD</th>
+                                    <th>QTDPED</th>
+                                    <th>QTDABE</th>
+                                    <th>QTDCAN</th>
+                                    <th>QTDFAT</th>
+                                    <th>PREUNI</th>
+                                    <th>NUMNFV</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {pedidos.map((pedido, i) => (
+                                    <tr key={i}>
+                                      <td>{pedido.CODEMP || '-'}</td>
+                                      <td>{pedido.CODFIL || '-'}</td>
+                                      <td>{pedido.NUMPED || '-'}</td>
+                                      <td>{pedido.SEQIPD || '-'}</td>
+                                      <td>{pedido.CODCLI || '-'}</td>
+                                      <td>{pedido.NOMCLI || '-'}</td>
+                                      <td>{pedido.CODGRE || '-'}</td>
+                                      <td>{pedido.NOMGRE || '-'}</td>
+                                      <td>{pedido.DATEMI ? new Date(pedido.DATEMI).toLocaleDateString('pt-BR') : '-'}</td>
+                                      <td>{pedido.CODPRO || '-'}</td>
+                                      <td>{pedido.CODDER || '-'}</td>
+                                      <td>{pedido.CPLIPD || '-'}</td>
+                                      <td>{pedido.QTDPED || '-'}</td>
+                                      <td>{pedido.QTDABE || '-'}</td>
+                                      <td>{pedido.QTDCAN || '-'}</td>
+                                      <td>{pedido.QTDFAT || '-'}</td>
+                                      <td>{pedido.PREUNI ? Number(pedido.PREUNI).toLocaleString('pt-BR', {minimumFractionDigits: 2}) : '-'}</td>
+                                      <td>{pedido.NUMNFV || '-'}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </Table>
+                            ) : (
+                              !loadingPedidos && (
+                                <div className="text-center p-4 text-muted">
+                                  <i className="fas fa-info-circle me-2"></i>
+                                  Nenhum pedido encontrado
+                                </div>
+                              )
+                            )}
+                          </Card.Body>
+                        </Card>
+                      </Collapse>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
             </div>
           )}
         </Modal.Body>

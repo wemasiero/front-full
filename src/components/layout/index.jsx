@@ -9,7 +9,7 @@ const LayoutContainer = styled.div`
 
 const MainContent = styled.main`
   flex-grow: 1;
-  margin-left: ${props => props.sidebarCollapsed ? '80px' : '280px'};
+  margin-left: ${props => props.$sidebarCollapsed ? '80px' : '280px'};
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 32px;
   background-color: #f9fafb;
@@ -25,7 +25,7 @@ const Layout = ({ children }) => {
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
-      <MainContent sidebarCollapsed={sidebarCollapsed}>
+      <MainContent $sidebarCollapsed={sidebarCollapsed}>
         {children}
       </MainContent>
     </LayoutContainer>

@@ -184,4 +184,19 @@ export const getTitulosDB = async (codEmpresa, codFilial, numCNPJ, codGrupo) => 
   }
 };
 
+export const getPedidosDB = async (codEmpresa, numCNPJ) => {
+  try {
+    console.log('Chamando API GetPedidosDB com params:', { codEmpresa, numCNPJ });
+    const response = await api.get(`/GetPedidosDB`, {
+      params: { codEmpresa, numCNPJ }
+    });
+    console.log('Resposta da API GetPedidosDB:', response);
+    return response.data;
+  } catch (error) {
+    console.error('Erro na API GetPedidosDB:', error);
+    toast.error('Erro ao consultar pedidos');
+    throw error;
+  }
+};
+
 export default api;
