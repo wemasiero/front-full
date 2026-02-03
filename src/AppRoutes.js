@@ -9,6 +9,7 @@ import Layout from "./components/layout";
 import Login from "./pages/login/index";
 import Home from "./pages/home";
 import CustomersPosition from "./pages/customers/customersPosition"
+import CustomersOrders from "./pages/customers/customersOrders"
 import InventoryPosition from "./pages/supplies/inventoryPosition";
 import TruckLoading from "./pages/expedition/truckLoading";
 
@@ -47,6 +48,14 @@ const AppRoutes = () => {
             </Layout>
           </Private>
         } /> 
+
+        <Route exact path="/customersOrders" element={
+          <Private>
+            <Layout>
+              <CustomersOrders />
+            </Layout>
+          </Private>
+        } />         
 
         <Route exact path="/inventoryPosition" element={
           <Private>

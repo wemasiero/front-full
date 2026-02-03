@@ -1,97 +1,120 @@
 import { useState, useContext, useRef, useEffect } from "react";
 import PageTitle from "../../../components/layout/PageTitle";
 import { Container, Form, Button, Table } from "react-bootstrap";
-import { getViewExpedicao, postLeituraExpedicao } from "../../../services/api";
+import {
+  GetAnaliseCreditoDB,
+  GetViewExpedicaoDB,
+  postLeituraExpedicaoDB,
+} from "../../../services/api";
 import { AuthContext } from "../../../AuthContext";
 import { toast } from "sonner";
 
 const TruckLoading = () => {
-  const { decryptText, username, password } = useContext(AuthContext);
+  const { decryptText } = useContext(AuthContext);
   const [codEmpresa, setCodEmpresa] = useState("");
   const [codFilial, setCodFilial] = useState("");
-  const [numeroPedido, setNumeroPedido] = useState(""); 
+  const [numeroPedido, setNumeroPedido] = useState("");
+  const [desabilitado, setDesabilitado] = useState(false);  
 
   const [dados, setDados] = useState([]);
   const [codBarras, setCodBarras] = useState([]);
   const [retorno, setRetorno] = useState([]);
   const fieldCodBarras = useRef(null);
- 
+
   function handleVoltar() {
     fieldCodBarras.current.focus();
     setCodBarras("");
   }
 
   useEffect(() => {
-  if(localStorage.getItem('ewa_codEmpresa')){
+    if (localStorage.getItem("ewa_codEmpresa")) {
       setCodEmpresa(localStorage.getItem("ewa_codEmpresa"));
       setCodFilial(localStorage.getItem("ewa_codFilial"));
     }
-  },[decryptText]);
+  }, [decryptText]);
 
   const handleBuscarPedidos = async (e) => {
-    if(!codFilial){
-      setRetorno('ERRO: Informe o código da filial');
+    if (!codFilial) {
+      setRetorno("ERRO: Informe o código da filial");
       return;
     }
 
     if (!numeroPedido) {
-      setRetorno('ERRO: Informe o número do pedido');
+      setRetorno("ERRO: Informe o número do pedido");
       return;
     } else {
+      const analise = await GetAnaliseCreditoDB(
+        codEmpresa,
+        codFilial,
+        numeroPedido
+      );
+
+      if (analise) {
+        alert(
+          "O PEDIDO NÃO PODE SER CARREGADO PORQUE HÁ PENDÊNCIAS FINANCEIRAS"
+        );
+      } else {
+        try {
+          const data = await GetViewExpedicaoDB(
+            codEmpresa,
+            codFilial,
+            numeroPedido
+          );
+          if (data.erroExecucao) {
+            toast(data.erroExecucao);
+          } else {
+            setDados(data);
+          }
+        } catch (err) {
+          toast("Erro na conexão para buscar informações do pedido");
+        }
+      }
+    }
+  };
+
+  const handlePostLeituraExpedicaoDB = async (e) => {
+    if (!codBarras) {
+      setRetorno("ERRO: Informe o código de barras");
+      return;
+    } else {
+      setDesabilitado(true);
+      const codBarrasCorrigido =
+        codBarras.length === 13 ? codBarras.slice(0, 12) : codBarras;
+
       try {
-        const data = await getViewExpedicao(
-          username,
-          password,
+        const retornoLeitura = await postLeituraExpedicaoDB(
+          codEmpresa,
+          codFilial,
+          numeroPedido,
+          codBarrasCorrigido
+        );
+
+        setCodBarras("");
+        setDesabilitado(false);        
+        setRetorno(retornoLeitura);
+
+        /* handleBuscarPedidos(); */
+        const data = await GetViewExpedicaoDB(
           codEmpresa,
           codFilial,
           numeroPedido
         );
 
-        if (data.erroExecucao) {
-          toast(data.erroExecucao);
-        } else {
-          setDados(data);
-        }
-      } catch (err) {
-        toast("Erro na conexão para buscar informações do pedido");
-      }
-    }
-  };
+        setDados(data);
 
-  const handlePostLeituraExpedicao = async (e) => {
-    if (!codBarras) {
-        setRetorno('ERRO: Informe o código de barras');
-        return;
-    } else {
-      try {
-        const retornoLeitura = await postLeituraExpedicao(
-          username,
-          password,
-          codEmpresa,
-          codFilial,
-          numeroPedido,
-          codBarras
-        );
-
-        if (retornoLeitura.erroExecucao) {
-          toast(retornoLeitura.erroExecucao);
-        } else {
-          setRetorno('SUCESSO: ' + retornoLeitura.result.retorno);
-          handleBuscarPedidos();
-          setCodBarras('');
-          fieldCodBarras.current.focus();
-        }
+        fieldCodBarras.current.focus();
       } catch (err) {
         toast("Erro na conexão para buscar informações do código de barras");
       }
 
       handleVoltar();
+      
     }
   };
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
-      handlePostLeituraExpedicao();
+      handlePostLeituraExpedicaoDB();
     }
   };
 
@@ -114,7 +137,9 @@ const TruckLoading = () => {
                 onChange={(e) => setCodFilial(e.target.value)}
                 required
                 autoComplete="off"
-                className={!codFilial && retorno.includes('FILIAL') ? 'is-invalid' : ''}
+                className={
+                  !codFilial && retorno.includes("FILIAL") ? "is-invalid" : ""
+                }
               />
             </Form.Group>
             <Form.Group controlId="numeroPedido" className="col-md-5">
@@ -123,15 +148,19 @@ const TruckLoading = () => {
               </Form.Label>
               <Form.Control
                 type="text"
-                placeholder="00000000"
+                placeholder=""
                 value={numeroPedido}
                 onChange={(e) => {
-                  const value = e.target.value.replace(/\D/g, '');
+                  const value = e.target.value.replace(/\D/g, "");
                   setNumeroPedido(value);
                 }}
                 required
                 autoComplete="off"
-                className={!numeroPedido && retorno.includes('PEDIDO') ? 'is-invalid' : ''}
+                className={
+                  !numeroPedido && retorno.includes("PEDIDO")
+                    ? "is-invalid"
+                    : ""
+                }
               />
             </Form.Group>
             <Button
@@ -149,47 +178,56 @@ const TruckLoading = () => {
           <br></br>
         </div>
 
-        <div className="row mt-3">
-          <div className="col-md-4">
-            <Form.Group controlId="codBarras">
-              <Form.Label className="text-start d-block">
-                <i className="bi bi-upc-scan me-2"></i>CÓDIGO DE BARRAS
-              </Form.Label>
-              <Form.Control
-                name="codBarras"
-                placeholder="Digite ou escaneie o código"
-                ref={fieldCodBarras}
-                type="text"
-                value={codBarras}
-                onBlur={handleKeyDown}
-                onKeyDown={handleKeyDown}
-                onChange={(e) => setCodBarras(e.target.value)}
-                autoComplete="off"
-                className={!codBarras && retorno.includes('BARRAS') ? 'is-invalid' : ''}
-                autoFocus
-              />
-            </Form.Group>
+        {dados && dados.length > 0 && (
+          <div className="row mt-3">
+            <div className="col-md-4">
+              <Form.Group controlId="codBarras">
+                <Form.Label className="text-start d-block">
+                  <i className="bi bi-upc-scan me-2"></i>CÓDIGO DE BARRAS
+                </Form.Label>
+                <Form.Control
+                  name="codBarras"
+                  placeholder="Digite ou escaneie o código"
+                  ref={fieldCodBarras}
+                  type="text"
+                  value={codBarras}
+                  onBlur={handleKeyDown}
+                  onKeyDown={handleKeyDown}
+                  onChange={(e) => setCodBarras(e.target.value)}
+                  autoComplete="off"
+                  className={
+                    !codBarras && retorno.includes("BARRAS") ? "is-invalid" : ""
+                  }
+                  autoFocus
+                />
+              </Form.Group>
+            </div>
+            <div className="col-md-8">
+              <Form.Group controlId="retorno">
+                <Form.Label className="text-start d-block">STATUS</Form.Label>
+                <Form.Control
+                  type="text"
+                  placeholder=""
+                  value={retorno}
+                  onFocus={handleVoltar}
+                  onChange={(e) => setRetorno(e.target.value)}
+                  readOnly
+                  className={
+                    retorno.includes("ERRO")
+                      ? "text-danger"
+                      : retorno.includes("SUCESSO")
+                      ? "text-success"
+                      : ""
+                  }
+                />
+              </Form.Group>
+            </div>
           </div>
-          <div className="col-md-8">
-            <Form.Group controlId="retorno">
-              <Form.Label className="text-start d-block">STATUS</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder=""
-                value={retorno}
-                onFocus={handleVoltar}
-                onChange={(e) => setRetorno(e.target.value)}
-                readOnly
-                className={retorno.includes('ERRO') ? 'text-danger' :
-                          retorno.includes('SUCESSO') ? 'text-success' : ''}
-              />
-            </Form.Group>
-          </div>
-        </div>
+        )}
 
         <div className="row">
           <div className="col-md-12">
-            {dados?.result?.retorno && (
+            {dados && dados.length > 0 && (
               <Table striped bordered hover className="mt-4">
                 <thead>
                   <tr>
@@ -202,18 +240,17 @@ const TruckLoading = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {dados.result.retorno.map((pedido, index) => (
+                  {dados.map((pedido, index) => (
                     <tr key={index}>
-                      <td>{dados.result.retorno[index].codPro}</td>
-                      <td>{dados.result.retorno[index].cplIpd}</td>
-                      <td>{dados.result.retorno[index].qtdMul}</td>
-                      <td>{dados.result.retorno[index].qtdAbe}</td>
-                      <td>{dados.result.retorno[index].qtdCar}</td>
+                      <td>{pedido.CodPro}</td>
+                      <td>{pedido.CplIpd}</td>
+                      <td>{pedido.USU_QtdMul}</td>
+                      <td>{pedido.QtdAbe}</td>
+                      <td>{pedido.QtdCar}</td>
                       <td>
-                        {(dados.result.retorno[index].qtdAbe !== 0 &&
-                          dados.result.retorno[index].qtdAbe -
-                          dados.result.retorno[index].qtdCar) ||
-                          0}
+                        {pedido.QtdAbe === 0
+                          ? 0
+                          : (pedido.QtdAbe * pedido.USU_QtdMul ?? 0) - (pedido.QtdCar ?? 0)}
                       </td>
                     </tr>
                   ))}

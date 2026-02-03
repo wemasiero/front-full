@@ -4,9 +4,9 @@ import { toast } from "sonner";
 let apiUrl = 0;
 
 if (process.env.NODE_ENV === "development") {
-  apiUrl = "http://179.190.19.6:85/Api";
+  apiUrl = "http://erp.plumatex.com.br:8080/Api";
 } else if (process.env.NODE_ENV === "production") {
-  apiUrl = "http://179.190.19.6:85/Api";
+  apiUrl = "http://erp.plumatex.com.br:8080/Api";
 }
 
 const api = axios.create({
@@ -114,37 +114,31 @@ export const getEstoques = async (
   }
 };
 
-export const getViewExpedicao = async (
-  username,
-  password,
-  codEmpresa,
-  codFilial,
-  numPedido
-) => {
+export const GetAnaliseCreditoDB = async (codEmpresa, codFilial, numPedido) => {
   try {
-    const response = await api.post(
-      `/GetViewExpedicao`,
-      {},
-      {
-        params: {
-          username,
-          password,
-          codEmpresa,
-          codFilial,
-          numPedido,
-        },
-      }
-    );
-
+    const response = await api.get(`/GetAnaliseCreditoDB`, {
+      params: { codEmpresa, codFilial, numPedido }
+    });
     return response.data;
   } catch (error) {
-    toast("Erro ao conectar à API");
+    toast.error('Erro ao consultar análise de crédito!');
+    throw error;
   }
 };
 
-export const postLeituraExpedicao = async (
-  username,
-  password,
+export const GetViewExpedicaoDB = async (codEmpresa, codFilial, numPedido) => {
+  try {
+    const response = await api.get(`/GetViewExpedicaoDB`, {
+      params: { codEmpresa, codFilial, numPedido }
+    });
+    return response.data;
+  } catch (error) {
+    toast.error('Erro ao consultar o pedido!');
+    throw error;
+  }
+};
+
+export const postLeituraExpedicaoDB = async (
   codEmpresa,
   codFilial,
   numPedido,
@@ -152,12 +146,10 @@ export const postLeituraExpedicao = async (
 ) => {
   try {
     const response = await api.post(
-      `/PostLeituraExpedicao`,
+      `/PostLeituraExpedicaoDB`,
       {},
       {
         params: {
-          username,
-          password,
           codEmpresa,
           codFilial,
           numPedido,
@@ -195,6 +187,30 @@ export const getPedidosDB = async (codEmpresa, numCNPJ) => {
   } catch (error) {
     console.error('Erro na API GetPedidosDB:', error);
     toast.error('Erro ao consultar pedidos');
+    throw error;
+  }
+};
+
+export const GetAcompanhamentoPedidosDB = async (codEmpresa, 
+                                                 codFilial,
+                                                 dataBase,
+                                                 codRepresentante,
+                                                 cnpjCliente,
+                                                 nomeCliente,
+                                                 codGrupo) => {
+  try {
+    const response = await api.get(`/GetAcompanhamentoPedidosDB`, {
+      params: { codEmpresa, 
+                codFilial,
+                dataBase,
+                codRepresentante,
+                cnpjCliente,
+                nomeCliente,
+                codGrupo }
+    });
+    return response.data;
+  } catch (error) {
+    toast.error('Erro ao consultar pedidos do cliente!');
     throw error;
   }
 };

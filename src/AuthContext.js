@@ -21,6 +21,7 @@ export const AuthProvider = ({ children }) => {
   const [ password, setPassword ] = useState(null);
   const [ codEmpresa, setCodEmpresa ] = useState(null);
   const [ codFilial, setCodFilial ] = useState(null);  
+  const [ codRepresentante, setCodRepresentante ] = useState(null);  
   const [ loading, setLoading ] = useState(true);  
   const navigate = useNavigate(); 
 
@@ -28,6 +29,7 @@ export const AuthProvider = ({ children }) => {
     if(localStorage.getItem('ewa_codEmpresa')){
       setCodEmpresa(localStorage.getItem('ewa_codEmpresa'))
       setCodFilial(localStorage.getItem('ewa_codFilial'))
+      setCodRepresentante(localStorage.getItem('ewa_codRepresentante'))
     }     
         
     setLoading(false);
@@ -43,8 +45,12 @@ export const AuthProvider = ({ children }) => {
       else {
         setUsername(username);
         setPassword(password);
+
+        console.log(responseUserParams);
+
         localStorage.setItem("ewa_codEmpresa", responseUserParams.codEmp);
         localStorage.setItem("ewa_codFilial", responseUserParams.codFil);
+        localStorage.setItem("ewa_codRepresentante", responseUserParams.codRep);        
         navigate("/customersPosition");
       }
       
